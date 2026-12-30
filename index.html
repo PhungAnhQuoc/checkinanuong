@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#FAF5F0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>Eat With Love ♡</title>
+  <style>
+    :root {
+      --bg: #FAF5F0;
+      --card: #FFFFFF;
+      --ink: #2A2220;
+      --muted: #7D6E69;
+      --peach: #E8A598;
+      --rose: #E05A7A;
+      --peach-soft: #FCEAE6;
+      --sage-soft: #EAF3EB;
+      --sage-ink: #3E6B45;
+      --warn-bg: #FFF8EB;
+      --warn-border: #E7C27D;
+      --border: #EFE5DD;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding-bottom: 96px;
+    }
+    .app { max-width: 480px; margin: 0 auto; padding: 18px 16px 24px; }
+    .header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .greeting { font-size: 21px; font-weight: 800; margin: 0; line-height: 1.25; }
+    .sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .clock-pill {
+      background: var(--card); border: 1px solid var(--border);
+      padding: 8px 12px; border-radius: 16px; font-weight: 700; font-size: 13px;
+      font-variant-numeric: tabular-nums; white-space: nowrap;
+    }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 22px; padding: 16px; margin-top: 14px;
+    }
+    .love-card { background: var(--peach-soft); border-color: #F3D4CD; }
+    .warn-card { background: var(--warn-bg); border-color: var(--warn-border); }
+    .label { font-size: 11px; font-weight: 700; letter-spacing: .7px; color: var(--muted); text-transform: uppercase; }
+    .love-card .label { color: #B56558; }
+    .love-text { margin: 6px 0 0; font-size: 15px; line-height: 1.48; font-weight: 500; }
+    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .title { font-size: 16px; font-weight: 700; margin: 0; }
+    .badge {
+      background: var(--peach-soft); color: #B56558;
+      font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+    .bar-track { height: 10px; background: #F2E9E2; border-radius: 999px; overflow: hidden; margin-top: 10px; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, var(--peach), var(--rose)); border-radius: 999px; transition: width .25s ease; }
+    .slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+    .slot {
+      border: 1px solid var(--border); padding: 10px 6px; border-radius: 14px;
+      text-align: center; font-size: 13px; font-weight: 700;
+      background: #F7F2EE; color: var(--muted); cursor: pointer;
+    }
+    .slot.done { background: var(--sage-soft); color: var(--sage-ink); border-color: #C7DEC9; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .big-num { font-size: 28px; font-weight: 800; margin: 6px 0 2px; }
+    .thumb { width: 100%; height: 185px; object-fit: cover; border-radius: 16px; margin-top: 10px; }
+    .latest-thumb { width: 100%; height: 86px; object-fit: cover; border-radius: 14px; margin-top: 8px; }
+    .btn {
+      width: 100%; border: 0; border-radius: 16px; padding: 13px 16px;
+      font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 10px;
+    }
+    .btn-primary { background: var(--ink); color: #fff; }
+    .btn-peach { background: var(--peach); color: #fff; }
+    .btn-ghost { background: #F3ECE6; color: var(--ink); }
+    .btn-danger { background: #FDECEC; color: #A63A3A; }
+    input, select, textarea {
+      width: 100%; border: 1px solid var(--border); background: #FCF9F7;
+      border-radius: 14px; padding: 11px 12px; font-size: 14px; color: var(--ink);
+      margin-top: 6px; font-family: inherit;
+    }
+    textarea { min-height: 82px; resize: vertical; }
+
+    .chip-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+    .chip {
+      border: 1px solid var(--border); background: #FCF9F7; color: var(--muted);
+      border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .chip.active { background: var(--peach-soft); border-color: var(--peach); color: #B56558; }
+
+    /* Stats & chart */
+    .mini-stat { background: #FCF9F7; border: 1px solid var(--border); border-radius: 16px; padding: 12px; text-align: center; }
+    .chart-box { margin-top: 12px; padding: 12px; border-radius: 16px; background: #FCF9F7; border: 1px solid var(--border); }
+    .chart-bars { display: grid; gap: 5px; align-items: end; height: 120px; }
+    .bar-col { display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; gap: 4px; }
+    .bar-rect { width: 100%; border-radius: 8px 8px 4px 4px; background: linear-gradient(180deg, var(--rose), var(--peach)); min-height: 4px; }
+    .bar-lbl { font-size: 9px; color: var(--muted); font-weight: 700; }
+
+    /* Love Notes */
+    .paper-cream { background: #FFFDF9; border-color: #EFE5DD; }
+    .paper-pink { background: #FDF0F3; border-color: #F5D2DA; }
+    .paper-vintage { background: #F7EFE0; border-color: #E2D1B2; }
+    .letter-item { border-radius: 18px; padding: 14px; border: 1px solid var(--border); margin-top: 10px; cursor: pointer; }
+    .letter-meta { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: var(--muted); }
+
+    /* Calendar */
+    .cal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .cal-legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 11px; color: var(--muted); margin-bottom: 10px; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; }
+    .dow { font-size: 11px; color: var(--muted); font-weight: 700; padding-bottom: 4px; }
+    .day-cell {
+      aspect-ratio: 1 / 1.18; border-radius: 12px; border: 1px solid var(--border);
+      background: #FCF9F7; overflow: hidden; cursor: pointer; position: relative;
+      display: flex; flex-direction: column; align-items: center; padding-top: 4px; font-size: 12px; font-weight: 700;
+    }
+    .day-cell.empty-day { background: transparent; border-style: dashed; color: var(--muted); }
+    .day-cell.full-meals { border-color: var(--peach); background: var(--peach-soft); }
+    .day-cell.missed-meal { border-color: var(--warn-border); background: var(--warn-bg); }
+    .day-badge { position: absolute; top: 3px; right: 3px; z-index: 2; font-size: 10px; padding: 2px 4px; border-radius: 999px; background: rgba(255,255,255,.92); }
+    .day-cell img { width: 100%; height: 70%; object-fit: cover; margin-top: 3px; }
+    .slot-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    .slot-card { border: 1px solid var(--border); border-radius: 14px; padding: 8px; background: #FCF9F7; font-size: 11px; }
+    .slot-card img { width: 100%; height: 74px; object-fit: cover; border-radius: 10px; margin-top: 6px; }
+    .slot-empty { height: 74px; border-radius: 10px; background: #F3ECE6; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 11px; margin-top: 6px; }
+
+    /* Nav */
+    .tabbar {
+      position: fixed; left: 0; right: 0; bottom: 0;
+      background: rgba(255,255,255,.96); backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
+    }
+    .tab { border: 0; background: transparent; color: var(--muted); font-size: 10px; font-weight: 700; padding: 6px 2px; border-radius: 12px; cursor: pointer; }
+    .tab.active { background: var(--peach-soft); color: #B56558; }
+
+    .modal { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+    .modal.open { display: flex; }
+    .modal-box { background: #fff; border-radius: 22px; padding: 16px; width: 100%; max-width: 420px; max-height: 84vh; overflow: auto; }
+    .modal-box img { width: 100%; border-radius: 14px; margin-top: 8px; }
+    .status { font-size: 13px; margin-top: 10px; color: var(--sage-ink); font-weight: 600; line-height: 1.4; }
+    .hidden { display: none; }
+
+    /* Fireworks */
+    #fxOverlay { position: fixed; inset: 0; pointer-events: none; z-index: 90; overflow: hidden; display: none; }
+    #fxOverlay.show { display: block; }
+    .fx-banner {
+      position: fixed; left: 50%; top: 22%; transform: translateX(-50%);
+      background: rgba(255,255,255,.96); border: 2px solid var(--rose);
+      border-radius: 22px; padding: 14px 20px; text-align: center; pointer-events: auto;
+    }
+    .fx-particle { position: fixed; font-size: 22px; animation: fxBurst 1.45s ease-out forwards; }
+    @keyframes fxBurst {
+      0% { transform: translate(-50%, -50%) scale(.4); opacity: 1; }
+      100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.25) rotate(28deg); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div id="fxOverlay"></div>
+
+  <div class="app">
+    <div class="header">
+      <div>
+        <h1 class="greeting" id="greeting">Chào em yêu ♡</h1>
+        <div class="sub" id="dateLabel">...</div>
+      </div>
+      <div class="clock-pill" id="clock">00:00:00</div>
+    </div>
+
+    <!-- Nhắc nhở thông minh banner -->
+    <div class="card warn-card hidden" id="smartReminderBanner">
+      <div class="row-between">
+        <span class="label" style="color:#9A6712">🔔 Nhắc nhở thông minh</span>
+        <button onclick="document.getElementById('smartReminderBanner').classList.add('hidden')" style="border:0;background:transparent;font-weight:700;cursor:pointer">✕</button>
+      </div>
+      <div id="smartReminderText" style="margin-top:6px;font-size:14px;font-weight:600"></div>
+    </div>
+
+    <!-- TAB 1: HOME -->
+    <section id="tab-home">
+      <div class="card love-card" onclick="switchTab('notes')" style="cursor:pointer">
+        <div class="row-between">
+          <span class="label">💌 Lời nhắn hôm nay</span>
+          <span class="sub" style="margin:0">Mở hộp thư ›</span>
+        </div>
+        <p class="love-text" id="loveMsg"></p>
+      </div>
+
+      <div class="card">
+        <div class="row-between">
+          <h2 class="title">Tiến độ hôm nay</h2>
+          <span class="badge" id="progressBadge">0/3 bữa</span>
+        </div>
+        <p class="sub" id="coachText" style="margin-top:6px"></p>
+        <div class="bar-track"><div class="bar-fill" id="progressBar" style="width:0%"></div></div>
+        <div class="slots" id="slotChips"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card" onclick="openStreakModal()" style="cursor:pointer">
+          <div class="label">Streak ăn đủ</div>
+          <div class="big-num" id="streakNum">🔥 0</div>
+          <div class="sub" id="bestStreakLabel">Bấm xem chi tiết ›</div>
+        </div>
+        <div class="card" id="latestCard" style="cursor:pointer">
+          <div class="label">Gần nhất</div>
+          <div id="latestBody" class="sub" style="margin-top:8px">Chưa có bữa nào</div>
+        </div>
+      </div>
+
+      <button class="btn btn-peach" onclick="switchTab('checkin')">📸 Check-in / Check-out ngay</button>
+    </section>
+
+    <!-- TAB 2: CHECK-IN -->
+    <section id="tab-checkin" class="hidden">
+      <div class="card">
+        <div class="row-between">
+          <h2 class="title">Check-in / Check-out</h2>
+          <span class="badge" id="liveTimerBadge">Sẵn sàng</span>
+        </div>
+        <div class="slots" style="margin-top:12px" id="slotPicker">
+          <button type="button" class="slot done" data-slot="breakfast" onclick="pickSlot('breakfast')">🌅 Bữa sáng</button>
+          <button type="button" class="slot" data-slot="lunch" onclick="pickSlot('lunch')">☀️ Bữa trưa</button>
+          <button type="button" class="slot" data-slot="dinner" onclick="pickSlot('dinner')">🌙 Bữa tối</button>
+        </div>
+        <div class="grid-2" style="margin-top:12px">
+          <button type="button" class="btn btn-ghost" onclick="triggerPhoto('camera')">📷 Chụp ảnh</button>
+          <button type="button" class="btn btn-ghost" onclick="triggerPhoto('gallery')">🖼 Thư viện</button>
+        </div>
+        <input id="photoCamera" type="file" accept="image/*" capture="environment" class="hidden" />
+        <input id="photoGallery" type="file" accept="image/*" class="hidden" />
+        <img id="photoPreview" class="thumb hidden" alt="preview" />
+
+        <label class="label" style="display:block;margin-top:12px">Lời nhắn gửi Discord (tuỳ chọn)</label>
+        <input id="mealNote" placeholder="Anh ơi, em ăn xong rồi nhé. Đừng lo cho em nha!" />
+
+        <div class="grid-2" style="margin-top:6px">
+          <button type="button" class="btn btn-peach" onclick="doCheckIn()">▶ Check-in</button>
+          <button type="button" class="btn btn-primary" onclick="doCheckOut()">✅ Check-out</button>
+        </div>
+        <div class="status" id="checkinStatus"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: CALENDAR + STATS -->
+    <section id="tab-calendar" class="hidden">
+      <div class="card">
+        <div class="cal-head">
+          <button class="btn-ghost" style="border:0;border-radius:10px;padding:6px 12px;cursor:pointer;font-weight:700" onclick="moveMonth(-1)">‹</button>
+          <h2 class="title" id="calTitle">Tháng</h2>
+          <button class="btn-ghost" style="border:0;border-radius:10px;padding:6px 12px;cursor:pointer;font-weight:700" onclick="moveMonth(1)">›</button>
+        </div>
+        <div class="cal-legend">
+          <span>💗 Đủ 3 bữa</span>
+          <span>! Bỏ bữa / thiếu bữa</span>
+          <span>Trống: Chưa check-in</span>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+      </div>
+
+      <div class="card">
+        <div class="row-between">
+          <h2 class="title">📊 Thống kê ăn uống</h2>
+          <div class="chip-row" style="margin:0">
+            <button class="chip active" id="btnChartWeek" onclick="setChartMode('week')">Tuần</button>
+            <button class="chip" id="btnChartMonth" onclick="setChartMode('month')">Tháng</button>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top:12px">
+          <div class="mini-stat"><div class="label">Tổng bữa</div><div class="big-num" id="stTotalMeals">0</div></div>
+          <div class="mini-stat"><div class="label">TB thời gian ăn</div><div class="big-num" id="stAvgDur">0p</div></div>
+        </div>
+
+        <div class="grid-3" style="margin-top:8px">
+          <div class="mini-stat"><div class="label">🌅 Sáng</div><div style="font-weight:800;margin-top:4px" id="stSlotB">0 (0%)</div></div>
+          <div class="mini-stat"><div class="label">☀️ Trưa</div><div style="font-weight:800;margin-top:4px" id="stSlotL">0 (0%)</div></div>
+          <div class="mini-stat"><div class="label">🌙 Tối</div><div style="font-weight:800;margin-top:4px" id="stSlotD">0 (0%)</div></div>
+        </div>
+
+        <div class="grid-2" style="margin-top:8px">
+          <div class="mini-stat"><div class="label">Ngày ăn đủ</div><div style="font-weight:800;margin-top:4px;color:var(--sage-ink)" id="stFullDays">0</div></div>
+          <div class="mini-stat"><div class="label">Ngày bỏ bữa</div><div style="font-weight:800;margin-top:4px;color:#9A6712" id="stMissedDays">0</div></div>
+        </div>
+
+        <div class="chart-box">
+          <div class="label" id="chartCaption">Số bữa theo 7 ngày gần nhất</div>
+          <div class="chart-bars" id="chartBars" style="margin-top:10px"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: LOVE NOTES -->
+    <section id="tab-notes" class="hidden">
+      <div class="card love-card">
+        <div class="row-between">
+          <span class="label">Thư nổi bật hôm nay</span>
+          <button class="chip" onclick="shuffleDailyNote()">↻ Đổi lời nhắn</button>
+        </div>
+        <p class="love-text" id="notesDailyText"></p>
+      </div>
+
+      <div class="card">
+        <h2 class="title">Viết lời nhắn của anh</h2>
+        <div class="chip-row" id="noteCatPicker">
+          <button class="chip active" data-cat="reminder" onclick="pickNoteCat('reminder')">🍽 Nhắc ăn</button>
+          <button class="chip" data-cat="encouragement" onclick="pickNoteCat('encouragement')">💪 Động viên</button>
+          <button class="chip" data-cat="sleep" onclick="pickNoteCat('sleep')">🌙 Ngủ ngon</button>
+          <button class="chip" data-cat="special" onclick="pickNoteCat('special')">💌 Đặc biệt</button>
+        </div>
+        <textarea id="noteInput" placeholder="VD: Đừng bỏ bữa nhé, anh không ở cạnh nhưng vẫn muốn em được chăm sóc thật tốt."></textarea>
+        <div class="grid-2">
+          <select id="notePaper">
+            <option value="cream">Giấy kem ấm</option>
+            <option value="pink">Giấy hồng thư</option>
+            <option value="vintage">Giấy cổ điển</option>
+          </select>
+          <button class="btn btn-peach" style="margin-top:6px" onclick="addLoveNote(false)">Lưu vào hộp thư</button>
+        </div>
+        <button class="btn btn-ghost" onclick="addLoveNote(true)">Lưu & gửi Discord ngay</button>
+        <div class="status" id="noteStatus"></div>
+      </div>
+
+      <div class="card">
+        <div class="row-between">
+          <h2 class="title">Hộp thư đặc biệt</h2>
+          <span class="badge" id="notesCountBadge">0 thư</span>
+        </div>
+        <div class="chip-row" id="noteFilterPicker">
+          <button class="chip active" data-filter="all" onclick="setNoteFilter('all')">Tất cả</button>
+          <button class="chip" data-filter="reminder" onclick="setNoteFilter('reminder')">Nhắc ăn</button>
+          <button class="chip" data-filter="encouragement" onclick="setNoteFilter('encouragement')">Động viên</button>
+          <button class="chip" data-filter="sleep" onclick="setNoteFilter('sleep')">Ngủ ngon</button>
+          <button class="chip" data-filter="special" onclick="setNoteFilter('special')">Đặc biệt</button>
+        </div>
+        <div id="notesList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: SETTINGS -->
+    <section id="tab-settings" class="hidden">
+      <div class="card">
+        <h2 class="title">Cài đặt Discord, Giờ nhắc & Mục tiêu</h2>
+        <label class="label" style="display:block;margin-top:12px">Tên hiển thị</label>
+        <input id="displayName" placeholder="VD: em yêu" />
+
+        <label class="label" style="display:block;margin-top:12px">Discord Webhook URL</label>
+        <input id="webhookUrl" placeholder="https://discord.com/api/webhooks/..." />
+
+        <div class="grid-3" style="margin-top:10px">
+          <div><label class="label">Giờ sáng</label><input id="remBreakfast" type="time" value="07:30" /></div>
+          <div><label class="label">Giờ trưa</label><input id="remLunch" type="time" value="12:00" /></div>
+          <div><label class="label">Giờ tối</label><input id="remDinner" type="time" value="18:30" /></div>
+        </div>
+
+        <label class="row-between" style="margin-top:14px;cursor:pointer">
+          <span style="font-size:14px;font-weight:600">Bật nhắc nhở thông minh + Discord</span>
+          <input id="smartRemEnabled" type="checkbox" style="width:auto;margin:0" checked />
+        </label>
+
+        <label class="row-between" style="margin-top:10px;cursor:pointer">
+          <span style="font-size:14px;font-weight:600">Rung máy khi thao tác</span>
+          <input id="vibrateEnabled" type="checkbox" style="width:auto;margin:0" checked />
+        </label>
+
+        <button class="btn btn-primary" onclick="saveSettings()">Lưu cài đặt</button>
+        <button class="btn btn-danger" onclick="resetAllMeals()">Xoá toàn bộ lịch sử bữa ăn</button>
+        <div class="status" id="settingsStatus"></div>
+      </div>
+    </section>
+  </div>
+
+  <nav class="tabbar">
+    <button class="tab active" data-tab="home" onclick="switchTab('home')">🏠 Home</button>
+    <button class="tab" data-tab="checkin" onclick="switchTab('checkin')">🍽 Ăn</button>
+    <button class="tab" data-tab="calendar" onclick="switchTab('calendar')">📅 Lịch</button>
+    <button class="tab" data-tab="notes" onclick="switchTab('notes')">💌 Thư</button>
+    <button class="tab" data-tab="settings" onclick="switchTab('settings')">⚙ Cài</button>
+  </nav>
+
+  <div class="modal" id="dayModal" onclick="closeModal(event)">
+    <div class="modal-box" id="modalContent"></div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'eat_with_love_pwa_v5';
+    const MILESTONES = [1, 5, 10, 21, 30];
+    const CAT_LABELS = { reminder: '🍽 Nhắc ăn', encouragement: '💪 Động viên', sleep: '🌙 Ngủ ngon', special: '💌 Đặc biệt' };
+    const DEFAULT_NOTES = [
+      { id: 'n1', cat: 'reminder', paper: 'cream', text: 'Đừng bỏ bữa nhé, anh không ở cạnh nhưng vẫn muốn em được chăm sóc thật tốt.', pinned: true },
+      { id: 'n2', cat: 'reminder', paper: 'cream', text: 'Ăn no rồi mới được làm việc tiếp nhé!', pinned: false },
+      { id: 'n3', cat: 'encouragement', paper: 'pink', text: 'Hôm nay em đã cố gắng nhiều rồi.', pinned: false },
+      { id: 'n4', cat: 'sleep', paper: 'vintage', text: 'Ngủ sớm nha em, ăn đủ bữa rồi thì mai mình lại giữ streak tiếp ♡', pinned: false },
+      { id: 'n5', cat: 'special', paper: 'pink', text: 'Cảm ơn em vì luôn giữ nhịp sống cùng anh. Hộp thư này luôn dành riêng cho em.', pinned: true }
+    ];
+    const SLOT_NAMES = { breakfast: 'Bữa sáng', lunch: 'Bữa trưa', dinner: 'Bữa tối' };
+    const SLOT_EMOJI = { breakfast: '🌅 Bữa sáng', lunch: '☀️ Bữa trưa', dinner: '🌙 Bữa tối' };
+
+    let state = loadState();
+    let calCursor = new Date();
+    let pendingPhotoDataUrl = '';
+    let selectedSlot = state.activeSession?.slot || 'breakfast';
+    let selectedNoteCat = 'reminder';
+    let noteFilter = 'all';
+    let dailyNoteOffset = 0;
+    let chartMode = 'week';
+
+    function loadState() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || defaultState();
+      } catch {
+        return defaultState();
+      }
+    }
+    function defaultState() {
+      return {
+        settings: {
+          name: 'em yêu', webhookUrl: '', targetMeals: 3, vibrate: true,
+          smartReminder: true, times: { breakfast: '07:30', lunch: '12:00', dinner: '18:30' }
+        },
+        activeSession: null,
+        meals: [],
+        notes: DEFAULT_NOTES,
+        celebratedMilestones: [],
+        sentReminders: {}
+      };
+    }
+    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function vibrateDevice(pattern) {
+      if (state.settings?.vibrate === false) return;
+      if (navigator.vibrate) try { navigator.vibrate(pattern); } catch {}
+    }
+    function dateKey(d = new Date()) { return d.toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }); }
+    function timeLabel(d = new Date()) { return d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false, timeZone: 'Asia/Ho_Chi_Minh' }); }
+    function shortHM(d = new Date()) { return d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Ho_Chi_Minh' }); }
+    function calcDurationLabel(startMs, endMs) {
+      const mins = Math.max(1, Math.round((endMs - startMs) / 60000));
+      return mins < 60 ? `${mins} phút` : `${Math.floor(mins / 60)} giờ ${mins % 60 ? (mins % 60) + ' phút' : ''}`.trim();
+    }
+    function formatTotalDuration(meals) {
+      const totalMs = meals.reduce((s, m) => s + (m.durationMs || 0), 0);
+      if (!totalMs) return '0 phút';
+      const mins = Math.max(1, Math.round(totalMs / 60000));
+      return mins < 60 ? `${mins} phút` : `${Math.floor(mins / 60)} giờ ${mins % 60 ? (mins % 60) + ' phút' : ''}`.trim();
+    }
+
+    function switchTab(tab) {
+      vibrateDevice(15);
+      ['home', 'checkin', 'calendar', 'notes', 'settings'].forEach(t => document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab));
+      document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      if (tab === 'calendar') { renderCalendar(); renderStats(); }
+      if (tab === 'notes') renderNotesTab();
+      if (tab === 'settings') fillSettings();
+      if (tab === 'checkin') pickSlot(state.activeSession?.slot || selectedSlot);
+      renderHome();
+    }
+
+    function getDailyNote(now = new Date()) {
+      const list = state.notes?.length ? state.notes : DEFAULT_NOTES;
+      const dayOfYear = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 86400000);
+      return list[(dayOfYear + dailyNoteOffset) % list.length];
+    }
+    function shuffleDailyNote() { vibrateDevice(15); dailyNoteOffset++; renderHome(); renderNotesTab(); }
+    function pickNoteCat(cat) { vibrateDevice(15); selectedNoteCat = cat; document.querySelectorAll('#noteCatPicker .chip').forEach(c => c.classList.toggle('active', c.dataset.cat === cat)); }
+    function setNoteFilter(f) { vibrateDevice(15); noteFilter = f; document.querySelectorAll('#noteFilterPicker .chip').forEach(c => c.classList.toggle('active', c.dataset.filter === f)); renderNotesTab(); }
+
+    async function sendDiscordText(title, description, color = 15246744) {
+      if (!state.settings.webhookUrl) return;
+      await fetch(state.settings.webhookUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: 'EAT WITH LOVE', embeds: [{ title, description, color }] })
+      });
+    }
+
+    async function addLoveNote(sendDiscord) {
+      const text = document.getElementById('noteInput').value.trim();
+      const status = document.getElementById('noteStatus');
+      if (!text) { vibrateDevice([25, 40, 25]); status.textContent = 'Nhập nội dung lời nhắn trước nhé.'; return; }
+      const note = { id: crypto.randomUUID(), cat: selectedNoteCat, paper: document.getElementById('notePaper').value, text, pinned: selectedNoteCat === 'special' };
+      state.notes = [note, ...(state.notes || DEFAULT_NOTES)];
+      saveState(); vibrateDevice(35);
+      document.getElementById('noteInput').value = '';
+      if (sendDiscord && state.settings.webhookUrl) {
+        try { await sendDiscordText(`💌 ${CAT_LABELS[note.cat]}`, `*${note.text}*`, 14703226); status.textContent = 'Đã lưu & gửi Discord!'; }
+        catch (e) { status.textContent = 'Đã lưu, lỗi Discord: ' + e.message; }
+      } else status.textContent = 'Đã lưu vào hộp thư!';
+      renderHome(); renderNotesTab();
+    }
+
+    function openNoteModal(id) {
+      const note = (state.notes || []).find(n => n.id === id);
+      if (!note) return;
+      document.getElementById('modalContent').innerHTML = `
+        <div class="row-between"><span class="badge">${CAT_LABELS[note.cat]}</span><button onclick="document.getElementById('dayModal').classList.remove('open')" style="border:0;background:#F3ECE6;border-radius:10px;padding:6px 10px;cursor:pointer;font-weight:700">Đóng</button></div>
+        <div class="letter-item paper-${note.paper || 'cream'}" style="margin-top:12px;cursor:default"><p class="love-text" style="font-size:16px">“${note.text}”</p></div>
+      `;
+      document.getElementById('dayModal').classList.add('open');
+    }
+
+    function renderNotesTab() {
+      document.getElementById('notesDailyText').textContent = `“${getDailyNote().text}”`;
+      const all = state.notes || DEFAULT_NOTES;
+      const filtered = noteFilter === 'all' ? all : all.filter(n => n.cat === noteFilter);
+      document.getElementById('notesCountBadge').textContent = `${filtered.length} thư`;
+      document.getElementById('notesList').innerHTML = filtered.map(n => `
+        <div class="letter-item paper-${n.paper || 'cream'}" onclick="openNoteModal('${n.id}')">
+          <div class="letter-meta"><span>${CAT_LABELS[n.cat]}</span><span>${n.pinned ? '★ Đặc biệt' : 'Mở thư'}</span></div>
+          <div style="margin-top:6px;font-size:14px;line-height:1.45">${n.text}</div>
+        </div>
+      `).join('');
+    }
+
+    function computeStreak() {
+      const byDate = {};
+      state.meals.forEach(m => { byDate[m.date] = byDate[m.date] || new Set(); byDate[m.date].add(m.slot); });
+      const qualified = new Set(Object.entries(byDate).filter(([, s]) => s.size >= 3).map(([d]) => d));
+      let current = 0;
+      const cursor = new Date();
+      if (!qualified.has(dateKey(cursor))) cursor.setDate(cursor.getDate() - 1);
+      while (qualified.has(dateKey(cursor))) { current++; cursor.setDate(cursor.getDate() - 1); }
+      const sorted = [...qualified].sort();
+      let best = 0, run = 0, prev = null;
+      for (const k of sorted) { run = prev && (new Date(k) - new Date(prev)) / 86400000 === 1 ? run + 1 : 1; best = Math.max(best, run); prev = k; }
+      return { current, best, qualified };
+    }
+
+    function setChartMode(mode) {
+      chartMode = mode;
+      document.getElementById('btnChartWeek').classList.toggle('active', mode === 'week');
+      document.getElementById('btnChartMonth').classList.toggle('active', mode === 'month');
+      renderStats();
+    }
+
+    function renderStats() {
+      const meals = state.meals || [];
+      const total = meals.length;
+      const slotCounts = { breakfast: 0, lunch: 0, dinner: 0 };
+      meals.forEach(m => { if (slotCounts[m.slot] !== undefined) slotCounts[m.slot]++; });
+
+      const now = new Date();
+      const prefix = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-`;
+      const elapsed = now.getDate();
+      const pctSlot = k => `${slotCounts[k]} (${Math.round((state.meals.filter(m => m.date.startsWith(prefix) && m.slot === k).length / elapsed) * 100)}%)`;
+
+      const withDur = meals.filter(m => typeof m.durationMs === 'number');
+      const avgMins = withDur.length ? Math.round(withDur.reduce((a, b) => a + b.durationMs, 0) / withDur.length / 60000) : 0;
+
+      const byDate = {};
+      meals.forEach(m => { byDate[m.date] = byDate[m.date] || new Set(); byDate[m.date].add(m.slot); });
+      const activeDays = Object.keys(byDate);
+      const fullDays = activeDays.filter(d => byDate[d].size >= 3).length;
+      const missedDays = activeDays.filter(d => byDate[d].size < 3).length;
+
+      document.getElementById('stTotalMeals').textContent = total;
+      document.getElementById('stAvgDur').textContent = avgMins ? `${avgMins}p` : '0p';
+      document.getElementById('stSlotB').textContent = pctSlot('breakfast');
+      document.getElementById('stSlotL').textContent = pctSlot('lunch');
+      document.getElementById('stSlotD').textContent = pctSlot('dinner');
+      document.getElementById('stFullDays').textContent = fullDays;
+      document.getElementById('stMissedDays').textContent = missedDays;
+
+      const barsEl = document.getElementById('chartBars');
+      const points = [];
+      if (chartMode === 'week') {
+        document.getElementById('chartCaption').textContent = 'Số bữa theo 7 ngày gần nhất';
+        for (let i = 6; i >= 0; i--) {
+          const d = new Date(now); d.setDate(now.getDate() - i);
+          const k = dateKey(d);
+          points.push({ lbl: `${d.getDate()}/${d.getMonth() + 1}`, cnt: new Set(meals.filter(m => m.date === k).map(m => m.slot)).size });
+        }
+      } else {
+        document.getElementById('chartCaption').textContent = `Số bữa trong tháng ${now.getMonth() + 1}`;
+        const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+        for (let day = 1; day <= daysInMonth; day++) {
+          const k = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+          points.push({ lbl: String(day), cnt: new Set(meals.filter(m => m.date === k).map(m => m.slot)).size });
+        }
+      }
+      barsEl.style.gridTemplateColumns = `repeat(${points.length}, 1fr)`;
+      barsEl.innerHTML = points.map(p => `
+        <div class="bar-col" title="${p.lbl}: ${p.cnt}/3 bữa">
+          <div class="bar-rect" style="height:${Math.max(6, Math.round((p.cnt / 3) * 84))}px"></div>
+          <div class="bar-lbl">${p.lbl}</div>
+        </div>
+      `).join('');
+    }
+
+    function openStreakModal() {
+      vibrateDevice(15);
+      const s = computeStreak();
+      document.getElementById('modalContent').innerHTML = `
+        <div class="row-between"><h3 class="title">🔥 Streak cá nhân</h3><button onclick="document.getElementById('dayModal').classList.remove('open')" style="border:0;background:#F3ECE6;border-radius:10px;padding:6px 10px;cursor:pointer;font-weight:700">Đóng</button></div>
+        <div class="grid-2" style="margin-top:12px">
+          <div class="mini-stat"><div class="label">Hiện tại</div><div class="big-num">${s.current} 🔥</div></div>
+          <div class="mini-stat"><div class="label">Kỷ lục</div><div class="big-num">${s.best} 🏆</div></div>
+        </div>
+        <button class="btn btn-peach" onclick="triggerCelebration(null, true)">🎆 Test pháo hoa & trái tim</button>
+      `;
+      document.getElementById('dayModal').classList.add('open');
+    }
+
+    function triggerCelebration(milestone, isTest = false) {
+      const overlay = document.getElementById('fxOverlay');
+      const emojis = ['🎆', '💗', '💖', '✨', '🔥', '🎉'];
+      const cx = window.innerWidth / 2, cy = window.innerHeight * 0.42;
+      overlay.innerHTML = `<div class="fx-banner"><div style="font-size:17px;font-weight:800;color:var(--rose)">${isTest ? '💗 Thử nghiệm pháo hoa!' : `🎉 Chạm mốc ${milestone} ngày streak!`}</div></div>`;
+      for (let i = 0; i < 24; i++) {
+        const a = (Math.PI * 2 * i) / 24, dist = 90 + Math.random() * 110;
+        const el = document.createElement('div');
+        el.className = 'fx-particle'; el.textContent = emojis[i % emojis.length];
+        el.style.left = cx + 'px'; el.style.top = cy + 'px';
+        el.style.setProperty('--dx', Math.cos(a) * dist + 'px'); el.style.setProperty('--dy', Math.sin(a) * dist + 'px');
+        overlay.appendChild(el);
+      }
+      overlay.classList.add('show'); vibrateDevice([50, 50, 90]);
+      setTimeout(() => { overlay.classList.remove('show'); overlay.innerHTML = ''; }, 1700);
+    }
+
+    function renderHome() {
+      const now = new Date(), h = now.getHours(), name = state.settings.name || 'em yêu';
+      const greet = h < 11 ? 'Chào buổi sáng' : h < 14 ? 'Chào buổi trưa' : h < 18 ? 'Chào buổi chiều' : 'Chào buổi tối';
+      document.getElementById('greeting').textContent = `${greet}, ${name} ♡`;
+      document.getElementById('loveMsg').textContent = '“' + getDailyNote(now).text + '”';
+
+      const todayMeals = state.meals.filter(m => m.date === dateKey(now));
+      const eaten = new Set(todayMeals.map(m => m.slot));
+      const done = Math.min(eaten.size, 3);
+      document.getElementById('progressBadge').textContent = `${done}/3 bữa`;
+      document.getElementById('progressBar').style.width = Math.round((done / 3) * 100) + '%';
+      const missing = ['breakfast', 'lunch', 'dinner'].find(s => !eaten.has(s));
+      document.getElementById('coachText').textContent = done >= 3 ? 'Hôm nay đã ăn đủ 3/3 bữa rồi. Giỏi quá!' : `Hôm nay đã ăn được ${done}/3 bữa rồi. Cố gắng ăn ${SLOT_NAMES[missing].toLowerCase()} nhé!`;
+      document.getElementById('slotChips').innerHTML = ['breakfast', 'lunch', 'dinner'].map(s => `<div class="slot ${eaten.has(s) ? 'done' : ''}">${eaten.has(s) ? '✓' : '○'} ${SLOT_NAMES[s].replace('Bữa ', '')}</div>`).join('');
+
+      const s = computeStreak();
+      document.getElementById('streakNum').textContent = `🔥 ${s.current}`;
+      document.getElementById('bestStreakLabel').textContent = `Kỷ lục: ${s.best} ngày • Xem ›`;
+
+      const latest = state.meals[state.meals.length - 1];
+      const latestBody = document.getElementById('latestBody');
+      if (latest) {
+        latestBody.innerHTML = `<img class="latest-thumb" src="${latest.photoDataUrl}" alt=""><div style="margin-top:6px;font-weight:700;color:var(--ink)">${SLOT_NAMES[latest.slot]}</div><div>${latest.checkoutShort}</div>`;
+        document.getElementById('latestCard').onclick = () => openDayModal(latest.date);
+      } else latestBody.textContent = 'Chưa có bữa nào';
+    }
+
+    function pickSlot(slot) { vibrateDevice(15); selectedSlot = slot; document.querySelectorAll('#slotPicker .slot').forEach(b => b.classList.toggle('done', b.dataset.slot === slot)); }
+    function triggerPhoto(mode) { vibrateDevice(15); const i = document.getElementById(mode === 'camera' ? 'photoCamera' : 'photoGallery'); i.value = ''; i.click(); }
+    ['photoCamera', 'photoGallery'].forEach(id => document.getElementById(id).addEventListener('change', async e => {
+      const f = e.target.files?.[0]; if (!f) return;
+      pendingPhotoDataUrl = await compressImage(f, 960, 0.8);
+      const img = document.getElementById('photoPreview'); img.src = pendingPhotoDataUrl; img.classList.remove('hidden'); vibrateDevice(25);
+    }));
+    function compressImage(file, maxSize, quality) {
+      return new Promise(res => {
+        const r = new FileReader(); r.onload = () => {
+          const img = new Image(); img.onload = () => {
+            const sc = Math.min(1, maxSize / Math.max(img.width, img.height));
+            const c = document.createElement('canvas'); c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', quality));
+          }; img.src = r.result;
+        }; r.readAsDataURL(file);
+      });
+    }
+    function doCheckIn() {
+      const now = new Date();
+      state.activeSession = { slot: selectedSlot, date: dateKey(now), checkinMs: now.getTime(), checkinShort: shortHM(now), checkinAt: timeLabel(now) };
+      saveState(); vibrateDevice(35);
+      document.getElementById('checkinStatus').textContent = `Đã check-in ${SLOT_NAMES[selectedSlot].toLowerCase()} lúc ${state.activeSession.checkinShort}.`;
+    }
+    async function doCheckOut() {
+      const statusEl = document.getElementById('checkinStatus');
+      if (!state.activeSession) { vibrateDevice([25, 40, 25]); statusEl.textContent = 'Nhấn Check-in trước nhé!'; return; }
+      if (!pendingPhotoDataUrl) { vibrateDevice([25, 40, 25]); statusEl.textContent = 'Chụp hoặc chọn ảnh món ăn trước nhé!'; return; }
+      const now = new Date(), active = state.activeSession, durationMs = Math.max(60000, now.getTime() - active.checkinMs);
+      const record = {
+        id: crypto.randomUUID(), date: active.date, slot: active.slot,
+        checkinShort: active.checkinShort, checkoutShort: shortHM(now),
+        checkinAt: active.checkinAt, checkoutAt: timeLabel(now),
+        durationMs, durationLabel: calcDurationLabel(active.checkinMs, now.getTime()),
+        note: document.getElementById('mealNote').value.trim(), photoDataUrl: pendingPhotoDataUrl
+      };
+      state.meals.push(record); state.activeSession = null; saveState(); vibrateDevice([40, 60, 80]);
+
+      const s = computeStreak();
+      const hit = MILESTONES.find(m => s.current >= m && !(state.celebratedMilestones || []).includes(m));
+      if (hit) { state.celebratedMilestones = [...(state.celebratedMilestones || []), hit]; saveState(); triggerCelebration(hit, false); }
+
+      if (state.settings.webhookUrl) {
+        try {
+          const blob = await (await fetch(record.photoDataUrl)).blob();
+          const fd = new FormData();
+          fd.append('payload_json', JSON.stringify({
+            username: 'EAT WITH LOVE',
+            embeds: [{
+              author: { name: 'EAT WITH LOVE  •  CHECK-OUT' },
+              title: `💗 Em đã hoàn thành ${SLOT_EMOJI[record.slot].toLowerCase()}!`,
+              description: [`• Bữa ăn: ${SLOT_NAMES[record.slot]}`, `• Check-in: ${record.checkinShort}`, `• Check-out: ${record.checkoutShort}`, `• Thời gian ăn: ${record.durationLabel}`, `• Trạng thái: Hoàn thành ♡`, ``, `*${record.note || 'Anh ơi, em ăn xong rồi nhé. Đừng lo cho em nha!'}*`].join('\n'),
+              color: 15246744, image: { url: 'attachment://meal.jpg' }
+            }]
+          }));
+          fd.append('files[0]', blob, 'meal.jpg');
+          const res = await fetch(state.settings.webhookUrl, { method: 'POST', body: fd });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          statusEl.textContent = `Đã lưu & gửi Discord (${record.durationLabel})!`;
+        } catch (e) { statusEl.textContent = 'Đã lưu máy, lỗi Discord: ' + e.message; }
+      } else statusEl.textContent = 'Đã lưu máy.';
+
+      const todaySlots = new Set(state.meals.filter(m => m.date === record.date).map(m => m.slot));
+      const celebKey = `done3_${record.date}`;
+      if (todaySlots.size >= 3 && !state.sentReminders?.[celebKey]) {
+        state.sentReminders = { ...(state.sentReminders || {}), [celebKey]: true }; saveState();
+        showBanner(`🎉 Giỏi quá! Hôm nay đã hoàn thành đủ 3/3 bữa rồi ♡`);
+        sendDiscordText('🎉 Hoàn thành đủ 3/3 bữa!', `Hôm nay ${state.settings.name || 'em yêu'} đã ăn đủ Sáng - Trưa - Tối. Streak hiện tại: **${s.current} ngày** 🔥`, 3066993).catch(() => {});
+      }
+
+      pendingPhotoDataUrl = ''; document.getElementById('photoPreview').classList.add('hidden'); document.getElementById('mealNote').value = '';
+      renderHome();
+    }
+
+    function showBanner(msg) {
+      document.getElementById('smartReminderText').textContent = msg;
+      document.getElementById('smartReminderBanner').classList.remove('hidden');
+    }
+
+    function runSmartReminders(now) {
+      if (state.settings?.smartReminder === false) return;
+      const today = dateKey(now);
+      const hm = shortHM(now);
+      const mealsToday = state.meals.filter(m => m.date === today);
+      const eaten = new Set(mealsToday.map(m => m.slot));
+      const times = state.settings?.times || { breakfast: '07:30', lunch: '12:00', dinner: '18:30' };
+      state.sentReminders = state.sentReminders || {};
+
+      ['breakfast', 'lunch', 'dinner'].forEach(slot => {
+        if (!eaten.has(slot) && hm >= times[slot]) {
+          const key = `miss_${today}_${slot}`;
+          if (!state.sentReminders[key]) {
+            state.sentReminders[key] = true; saveState();
+            const msg = `Nhớ ${SLOT_EMOJI[slot].toLowerCase()} nhé, chưa thấy check-in nè!`;
+            showBanner(msg); vibrateDevice([30, 50, 30]);
+            sendDiscordText(`🔔 Nhắc ${SLOT_NAMES[slot]}`, msg, 15844367).catch(() => {});
+          }
+        }
+      });
+
+      if (state.activeSession && (now.getTime() - state.activeSession.checkinMs) >= 45 * 60000) {
+        const key = `checkout_${today}_${state.activeSession.checkinMs}`;
+        if (!state.sentReminders[key]) {
+          state.sentReminders[key] = true; saveState();
+          const msg = `Đã check-in hơn 45 phút rồi, ăn xong nhớ bấm Check-out kèm ảnh nhé!`;
+          showBanner(msg); vibrateDevice([40, 40, 40]);
+          sendDiscordText('⏳ Nhắc Check-out', msg, 15844367).catch(() => {});
+        }
+      }
+    }
+
+    function moveMonth(d) { vibrateDevice(15); calCursor = new Date(calCursor.getFullYear(), calCursor.getMonth() + d, 1); renderCalendar(); }
+    function renderCalendar() {
+      const y = calCursor.getFullYear(), m = calCursor.getMonth(), todayKey = dateKey(new Date());
+      document.getElementById('calTitle').textContent = `Tháng ${m + 1}/${y}`;
+      const firstDow = (new Date(y, m, 1).getDay() + 6) % 7, totalDays = new Date(y, m + 1, 0).getDate();
+      const dows = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map(d => `<div class="dow">${d}</div>`).join('');
+      const blanks = Array.from({ length: firstDow }, () => '<div></div>').join('');
+      const cells = Array.from({ length: totalDays }, (_, i) => {
+        const day = i + 1, key = `${y}-${String(m + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const meals = state.meals.filter(x => x.date === key), isFull = new Set(meals.map(x => x.slot)).size >= 3;
+        const isMissed = (meals.length > 0 && !isFull) || (key < todayKey && meals.length === 0);
+        const cls = isFull ? 'day-cell full-meals' : isMissed ? 'day-cell missed-meal' : 'day-cell empty-day';
+        const badge = isFull ? '<span class="day-badge">💗</span>' : isMissed ? '<span class="day-badge">!</span>' : '';
+        const thumb = meals.length ? `<img src="${meals[meals.length - 1].photoDataUrl}" alt="">` : '';
+        return `<div class="${cls}" onclick="openDayModal('${key}')">${badge}${day}${thumb}</div>`;
+      }).join('');
+      document.getElementById('calGrid').innerHTML = dows + blanks + cells;
+    }
+
+    function openDayModal(key) {
+      vibrateDevice(15);
+      const meals = state.meals.filter(x => x.date === key), bySlot = Object.fromEntries(meals.map(m => [m.slot, m])), [y, m, d] = key.split('-');
+      const slotCards = [{ k: 'breakfast', t: '🌅 Bữa sáng' }, { k: 'lunch', t: '☀️ Bữa trưa' }, { k: 'dinner', t: '🌙 Bữa tối' }].map(s => {
+        const it = bySlot[s.k];
+        return it ? `<div class="slot-card"><b>${s.t}</b><img src="${it.photoDataUrl}" alt=""><div class="sub" style="font-size:10px">${it.checkinShort} → ${it.checkoutShort}</div><div style="font-size:10px;font-weight:700">${it.durationLabel || ''}</div></div>`
+                : `<div class="slot-card"><b>${s.t}</b><div class="slot-empty">Chưa ăn</div></div>`;
+      }).join('');
+      document.getElementById('modalContent').innerHTML = `
+        <div class="row-between"><div><h3 class="title">Ngày ${d}/${m}/${y}</h3><div class="sub">Tổng: <b>${formatTotalDuration(meals)}</b> • ${new Set(meals.map(x => x.slot)).size}/3 bữa</div></div><button onclick="document.getElementById('dayModal').classList.remove('open')" style="border:0;background:#F3ECE6;border-radius:10px;padding:6px 10px;cursor:pointer;font-weight:700">Đóng</button></div>
+        <div class="slot-grid-3">${slotCards}</div>
+      `;
+      document.getElementById('dayModal').classList.add('open');
+    }
+    function closeModal(e) { if (e.target.id === 'dayModal') e.currentTarget.classList.remove('open'); }
+
+    function fillSettings() {
+      document.getElementById('displayName').value = state.settings.name || '';
+      document.getElementById('webhookUrl').value = state.settings.webhookUrl || '';
+      document.getElementById('remBreakfast').value = state.settings.times?.breakfast || '07:30';
+      document.getElementById('remLunch').value = state.settings.times?.lunch || '12:00';
+      document.getElementById('remDinner').value = state.settings.times?.dinner || '18:30';
+      document.getElementById('smartRemEnabled').checked = state.settings.smartReminder !== false;
+      document.getElementById('vibrateEnabled').checked = state.settings.vibrate !== false;
+    }
+    function saveSettings() {
+      state.settings = {
+        ...state.settings,
+        name: document.getElementById('displayName').value.trim() || 'em yêu',
+        webhookUrl: document.getElementById('webhookUrl').value.trim(),
+        times: {
+          breakfast: document.getElementById('remBreakfast').value || '07:30',
+          lunch: document.getElementById('remLunch').value || '12:00',
+          dinner: document.getElementById('remDinner').value || '18:30'
+        },
+        smartReminder: document.getElementById('smartRemEnabled').checked,
+        vibrate: document.getElementById('vibrateEnabled').checked
+      };
+      saveState(); vibrateDevice(35);
+      document.getElementById('settingsStatus').textContent = 'Đã lưu cài đặt!';
+      renderHome();
+    }
+    function resetAllMeals() {
+      state.meals = []; state.activeSession = null; state.celebratedMilestones = []; state.sentReminders = {};
+      saveState(); vibrateDevice([40, 40, 40]);
+      document.getElementById('settingsStatus').textContent = 'Đã xoá toàn bộ lịch sử bữa ăn.';
+      renderHome(); renderCalendar(); renderStats();
+    }
+
+    setInterval(() => {
+      const now = new Date();
+      document.getElementById('clock').textContent = timeLabel(now);
+      const wd = now.toLocaleDateString('vi-VN', { weekday: 'long' });
+      document.getElementById('dateLabel').textContent = `${wd.charAt(0).toUpperCase() + wd.slice(1)}, ${now.getDate()} tháng ${now.getMonth() + 1}`;
+      const badge = document.getElementById('liveTimerBadge');
+      if (badge) {
+        if (!state.activeSession) badge.textContent = 'Sẵn sàng';
+        else {
+          const sec = Math.max(0, Math.floor((Date.now() - state.activeSession.checkinMs) / 1000));
+          badge.textContent = `Đang ăn ${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+        }
+      }
+      runSmartReminders(now);
+    }, 1000);
+
+    renderHome();
+  </script>
+</body>
+</html>
