@@ -61,10 +61,12 @@
     .slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
     .slot {
       border: 1px solid var(--border); padding: 10px 6px; border-radius: 14px;
-      text-align: center; font-size: 13px; font-weight: 700;
+      text-align: center; font-size: 12px; font-weight: 700;
       background: #F7F2EE; color: var(--muted); cursor: pointer;
     }
     .slot.done { background: var(--sage-soft); color: var(--sage-ink); border-color: #C7DEC9; }
+    .slot.is-done-meal { background: #EAF3EB; color: var(--sage-ink); border-color: #B7D5BA; }
+    .slot.is-active-meal { background: #FFF3E0; color: #9A5B00; border-color: #F2C97D; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .big-num { font-size: 28px; font-weight: 800; margin: 6px 0 2px; }
@@ -74,6 +76,7 @@
       width: 100%; border: 0; border-radius: 16px; padding: 13px 16px;
       font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 10px;
     }
+    .btn:disabled { cursor: not-allowed; opacity: .45; }
     .btn-primary { background: var(--ink); color: #fff; }
     .btn-peach { background: var(--peach); color: #fff; }
     .btn-ghost { background: #F3ECE6; color: var(--ink); }
@@ -124,7 +127,7 @@
     .day-cell img { width: 100%; height: 70%; object-fit: cover; margin-top: 3px; }
     .slot-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
     .slot-card { border: 1px solid var(--border); border-radius: 14px; padding: 8px; background: #FCF9F7; font-size: 11px; }
-    .slot-card img { width: 100%; height: 74px; object-fit: cover; border-radius: 10px; margin-top: 6px; }
+    .slot-card img { width: 100%; height: 68px; object-fit: cover; border-radius: 10px; margin-top: 3px; }
     .slot-empty { height: 74px; border-radius: 10px; background: #F3ECE6; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 11px; margin-top: 6px; }
 
     /* Nav */
@@ -140,8 +143,7 @@
 
     .modal { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
     .modal.open { display: flex; }
-    .modal-box { background: #fff; border-radius: 22px; padding: 16px; width: 100%; max-width: 420px; max-height: 84vh; overflow: auto; }
-    .modal-box img { width: 100%; border-radius: 14px; margin-top: 8px; }
+    .modal-box { background: #fff; border-radius: 22px; padding: 16px; width: 100%; max-width: 440px; max-height: 86vh; overflow: auto; }
     .status { font-size: 13px; margin-top: 10px; color: var(--sage-ink); font-weight: 600; line-height: 1.4; }
     .hidden { display: none; }
 
@@ -172,7 +174,6 @@
       <div class="clock-pill" id="clock">00:00:00</div>
     </div>
 
-    <!-- Nhắc nhở thông minh banner -->
     <div class="card warn-card hidden" id="smartReminderBanner">
       <div class="row-between">
         <span class="label" style="color:#9A6712">🔔 Nhắc nhở thông minh</span>
@@ -228,6 +229,7 @@
           <button type="button" class="slot" data-slot="lunch" onclick="pickSlot('lunch')">☀️ Bữa trưa</button>
           <button type="button" class="slot" data-slot="dinner" onclick="pickSlot('dinner')">🌙 Bữa tối</button>
         </div>
+
         <div class="grid-2" style="margin-top:12px">
           <button type="button" class="btn btn-ghost" onclick="triggerPhoto('camera')">📷 Chụp ảnh</button>
           <button type="button" class="btn btn-ghost" onclick="triggerPhoto('gallery')">🖼 Thư viện</button>
@@ -240,8 +242,8 @@
         <input id="mealNote" placeholder="Anh ơi, em ăn xong rồi nhé. Đừng lo cho em nha!" />
 
         <div class="grid-2" style="margin-top:6px">
-          <button type="button" class="btn btn-peach" onclick="doCheckIn()">▶ Check-in</button>
-          <button type="button" class="btn btn-primary" onclick="doCheckOut()">✅ Check-out</button>
+          <button type="button" class="btn btn-peach" id="btnCheckIn" onclick="doCheckIn()">▶ Check-in</button>
+          <button type="button" class="btn btn-primary" id="btnCheckOut" onclick="doCheckOut()">✅ Check-out</button>
         </div>
         <div class="status" id="checkinStatus"></div>
       </div>
@@ -271,23 +273,19 @@
             <button class="chip" id="btnChartMonth" onclick="setChartMode('month')">Tháng</button>
           </div>
         </div>
-
         <div class="grid-2" style="margin-top:12px">
           <div class="mini-stat"><div class="label">Tổng bữa</div><div class="big-num" id="stTotalMeals">0</div></div>
           <div class="mini-stat"><div class="label">TB thời gian ăn</div><div class="big-num" id="stAvgDur">0p</div></div>
         </div>
-
         <div class="grid-3" style="margin-top:8px">
           <div class="mini-stat"><div class="label">🌅 Sáng</div><div style="font-weight:800;margin-top:4px" id="stSlotB">0 (0%)</div></div>
           <div class="mini-stat"><div class="label">☀️ Trưa</div><div style="font-weight:800;margin-top:4px" id="stSlotL">0 (0%)</div></div>
           <div class="mini-stat"><div class="label">🌙 Tối</div><div style="font-weight:800;margin-top:4px" id="stSlotD">0 (0%)</div></div>
         </div>
-
         <div class="grid-2" style="margin-top:8px">
           <div class="mini-stat"><div class="label">Ngày ăn đủ</div><div style="font-weight:800;margin-top:4px;color:var(--sage-ink)" id="stFullDays">0</div></div>
           <div class="mini-stat"><div class="label">Ngày bỏ bữa</div><div style="font-weight:800;margin-top:4px;color:#9A6712" id="stMissedDays">0</div></div>
         </div>
-
         <div class="chart-box">
           <div class="label" id="chartCaption">Số bữa theo 7 ngày gần nhất</div>
           <div class="chart-bars" id="chartBars" style="margin-top:10px"></div>
@@ -369,6 +367,10 @@
         </label>
 
         <button class="btn btn-primary" onclick="saveSettings()">Lưu cài đặt</button>
+        <div class="grid-2" style="margin-top:6px">
+          <button type="button" class="btn btn-peach" onclick="testDiscordWebhook()">🔔 Test gửi Discord</button>
+          <button type="button" class="btn btn-ghost" onclick="testReminderBanner()">⏳ Test nhắc nhở</button>
+        </div>
         <button class="btn btn-danger" onclick="resetAllMeals()">Xoá toàn bộ lịch sử bữa ăn</button>
         <div class="status" id="settingsStatus"></div>
       </div>
@@ -388,7 +390,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'eat_with_love_pwa_v5';
+    const STORAGE_KEY = 'eat_with_love_pwa_v6';
     const MILESTONES = [1, 5, 10, 21, 30];
     const CAT_LABELS = { reminder: '🍽 Nhắc ăn', encouragement: '💪 Động viên', sleep: '🌙 Ngủ ngon', special: '💌 Đặc biệt' };
     const DEFAULT_NOTES = [
@@ -410,13 +412,6 @@
     let dailyNoteOffset = 0;
     let chartMode = 'week';
 
-    function loadState() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || defaultState();
-      } catch {
-        return defaultState();
-      }
-    }
     function defaultState() {
       return {
         settings: {
@@ -429,6 +424,10 @@
         celebratedMilestones: [],
         sentReminders: {}
       };
+    }
+    function loadState() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || defaultState(); }
+      catch { return defaultState(); }
     }
     function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
     function vibrateDevice(pattern) {
@@ -456,8 +455,222 @@
       if (tab === 'calendar') { renderCalendar(); renderStats(); }
       if (tab === 'notes') renderNotesTab();
       if (tab === 'settings') fillSettings();
-      if (tab === 'checkin') pickSlot(state.activeSession?.slot || selectedSlot);
+      if (tab === 'checkin') updateCheckinControls();
       renderHome();
+    }
+
+    function getTodaySlotStatus(slot) {
+      const today = dateKey(new Date());
+      const doneMeal = state.meals.find(m => m.date === today && m.slot === slot);
+      if (doneMeal) return { state: 'done', record: doneMeal };
+      if (state.activeSession && state.activeSession.date === today && state.activeSession.slot === slot) {
+        return { state: 'active', session: state.activeSession };
+      }
+      return { state: 'idle' };
+    }
+
+    function updateCheckinControls() {
+      document.querySelectorAll('#slotPicker .slot').forEach(btn => {
+        const slot = btn.dataset.slot;
+        const st = getTodaySlotStatus(slot);
+        btn.classList.toggle('done', slot === selectedSlot);
+        btn.classList.toggle('is-done-meal', st.state === 'done');
+        btn.classList.toggle('is-active-meal', st.state === 'active');
+        const base = SLOT_EMOJI[slot];
+        btn.textContent = st.state === 'done' ? `✓ ${base}` : st.state === 'active' ? `⏳ ${base}` : base;
+      });
+
+      const cur = getTodaySlotStatus(selectedSlot);
+      const btnIn = document.getElementById('btnCheckIn');
+      const btnOut = document.getElementById('btnCheckOut');
+      const statusEl = document.getElementById('checkinStatus');
+      const preview = document.getElementById('photoPreview');
+
+      if (cur.state === 'done') {
+        btnIn.disabled = true;
+        btnOut.disabled = true;
+        statusEl.textContent = `Hôm nay đã hoàn thành ${SLOT_NAMES[selectedSlot].toLowerCase()} lúc ${cur.record.checkoutShort} (không thể check-in lại).`;
+      } else if (cur.state === 'active') {
+        btnIn.disabled = true;
+        btnOut.disabled = false;
+        statusEl.textContent = `Đang ăn ${SLOT_NAMES[selectedSlot].toLowerCase()} (check-in lúc ${cur.session.checkinShort}). Chụp/chọn ảnh món ăn xong rồi bấm Check-out nhé!`;
+        if (!pendingPhotoDataUrl && cur.session.checkinPhotoDataUrl) {
+          preview.src = cur.session.checkinPhotoDataUrl;
+          preview.classList.remove('hidden');
+        }
+      } else {
+        btnIn.disabled = !state.activeSession;
+        btnIn.disabled = false;
+        btnOut.disabled = true;
+        if (!pendingPhotoDataUrl) statusEl.textContent = 'Chụp hoặc chọn ảnh trước khi bấm Check-in nhé!';
+      }
+    }
+
+    function pickSlot(slot) {
+      vibrateDevice(15);
+      selectedSlot = slot;
+      updateCheckinControls();
+    }
+
+    function triggerPhoto(mode) {
+      vibrateDevice(15);
+      const i = document.getElementById(mode === 'camera' ? 'photoCamera' : 'photoGallery');
+      i.value = '';
+      i.click();
+    }
+
+    ['photoCamera', 'photoGallery'].forEach(id => document.getElementById(id).addEventListener('change', async e => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      pendingPhotoDataUrl = await compressImage(f, 960, 0.8);
+      const img = document.getElementById('photoPreview');
+      img.src = pendingPhotoDataUrl;
+      img.classList.remove('hidden');
+      vibrateDevice(25);
+    }));
+
+    function compressImage(file, maxSize, quality) {
+      return new Promise(res => {
+        const r = new FileReader();
+        r.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const sc = Math.min(1, maxSize / Math.max(img.width, img.height));
+            const c = document.createElement('canvas');
+            c.width = Math.round(img.width * sc);
+            c.height = Math.round(img.height * sc);
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+            res(c.toDataURL('image/jpeg', quality));
+          };
+          img.src = r.result;
+        };
+        r.readAsDataURL(file);
+      });
+    }
+
+    function doCheckIn() {
+      const statusEl = document.getElementById('checkinStatus');
+      const cur = getTodaySlotStatus(selectedSlot);
+      if (cur.state === 'done') {
+        vibrateDevice([25, 40, 25]);
+        statusEl.textContent = `Bữa ${SLOT_NAMES[selectedSlot].toLowerCase()} hôm nay đã hoàn thành rồi, không check-in lại được nhé!`;
+        return;
+      }
+      if (state.activeSession && state.activeSession.date === dateKey(new Date())) {
+        vibrateDevice([25, 40, 25]);
+        statusEl.textContent = `Đang có phiên ${SLOT_NAMES[state.activeSession.slot].toLowerCase()} chưa check-out. Hãy check-out trước nhé!`;
+        return;
+      }
+      if (!pendingPhotoDataUrl) {
+        vibrateDevice([25, 40, 25]);
+        statusEl.textContent = 'Chụp hoặc chọn ảnh món ăn lúc Check-in trước nhé!';
+        return;
+      }
+      const now = new Date();
+      state.activeSession = {
+        slot: selectedSlot,
+        date: dateKey(now),
+        checkinMs: now.getTime(),
+        checkinShort: shortHM(now),
+        checkinAt: timeLabel(now),
+        checkinPhotoDataUrl: pendingPhotoDataUrl
+      };
+      saveState();
+      pendingPhotoDataUrl = '';
+      document.getElementById('photoPreview').classList.add('hidden');
+      vibrateDevice(35);
+      updateCheckinControls();
+    }
+
+    async function doCheckOut() {
+      const statusEl = document.getElementById('checkinStatus');
+      if (!state.activeSession) {
+        vibrateDevice([25, 40, 25]);
+        statusEl.textContent = 'Nhấn Check-in trước nhé!';
+        return;
+      }
+      if (!pendingPhotoDataUrl) {
+        vibrateDevice([25, 40, 25]);
+        statusEl.textContent = 'Chụp hoặc chọn ảnh lúc Check-out trước nhé!';
+        return;
+      }
+      const now = new Date();
+      const active = state.activeSession;
+      const durationMs = Math.max(60000, now.getTime() - active.checkinMs);
+      const record = {
+        id: crypto.randomUUID(),
+        date: active.date,
+        slot: active.slot,
+        checkinShort: active.checkinShort,
+        checkoutShort: shortHM(now),
+        checkinAt: active.checkinAt,
+        checkoutAt: timeLabel(now),
+        durationMs,
+        durationLabel: calcDurationLabel(active.checkinMs, now.getTime()),
+        note: document.getElementById('mealNote').value.trim(),
+        checkinPhotoDataUrl: active.checkinPhotoDataUrl || '',
+        photoDataUrl: pendingPhotoDataUrl
+      };
+      state.meals.push(record);
+      state.activeSession = null;
+      saveState();
+      vibrateDevice([40, 60, 80]);
+
+      const s = computeStreak();
+      const hit = MILESTONES.find(m => s.current >= m && !(state.celebratedMilestones || []).includes(m));
+      if (hit) {
+        state.celebratedMilestones = [...(state.celebratedMilestones || []), hit];
+        saveState();
+        triggerCelebration(hit, false);
+      }
+
+      if (state.settings.webhookUrl) {
+        try {
+          const blob = await (await fetch(record.photoDataUrl)).blob();
+          const fd = new FormData();
+          fd.append('payload_json', JSON.stringify({
+            username: 'EAT WITH LOVE',
+            embeds: [{
+              author: { name: 'EAT WITH LOVE  •  CHECK-OUT' },
+              title: `💗 Em đã hoàn thành ${SLOT_EMOJI[record.slot].toLowerCase()}!`,
+              description: [
+                `• Bữa ăn: ${SLOT_NAMES[record.slot]}`,
+                `• Check-in: ${record.checkinShort}`,
+                `• Check-out: ${record.checkoutShort}`,
+                `• Thời gian ăn: ${record.durationLabel}`,
+                `• Trạng thái: Hoàn thành ♡`,
+                ``,
+                `*${record.note || 'Anh ơi, em ăn xong rồi nhé. Đừng lo cho em nha!'}*`
+              ].join('\n'),
+              color: 15246744,
+              image: { url: 'attachment://meal.jpg' }
+            }]
+          }));
+          fd.append('files[0]', blob, 'meal.jpg');
+          const res = await fetch(state.settings.webhookUrl, { method: 'POST', body: fd });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          statusEl.textContent = `Đã lưu & gửi Discord (${record.durationLabel})!`;
+        } catch (e) {
+          statusEl.textContent = 'Đã lưu máy, lỗi Discord: ' + e.message;
+        }
+      } else {
+        statusEl.textContent = 'Đã lưu máy.';
+      }
+
+      const todaySlots = new Set(state.meals.filter(m => m.date === record.date).map(m => m.slot));
+      const celebKey = `done3_${record.date}`;
+      if (todaySlots.size >= 3 && !state.sentReminders?.[celebKey]) {
+        state.sentReminders = { ...(state.sentReminders || {}), [celebKey]: true };
+        saveState();
+        showBanner('🎉 Giỏi quá! Hôm nay đã hoàn thành đủ 3/3 bữa rồi ♡');
+        sendDiscordText('🎉 Hoàn thành đủ 3/3 bữa!', `Hôm nay ${state.settings.name || 'em yêu'} đã ăn đủ Sáng - Trưa - Tối. Streak hiện tại: **${s.current} ngày** 🔥`, 3066993).catch(() => {});
+      }
+
+      pendingPhotoDataUrl = '';
+      document.getElementById('photoPreview').classList.add('hidden');
+      document.getElementById('mealNote').value = '';
+      renderHome();
+      updateCheckinControls();
     }
 
     function getDailyNote(now = new Date()) {
@@ -539,7 +752,6 @@
 
     function renderStats() {
       const meals = state.meals || [];
-      const total = meals.length;
       const slotCounts = { breakfast: 0, lunch: 0, dinner: 0 };
       meals.forEach(m => { if (slotCounts[m.slot] !== undefined) slotCounts[m.slot]++; });
 
@@ -557,7 +769,7 @@
       const fullDays = activeDays.filter(d => byDate[d].size >= 3).length;
       const missedDays = activeDays.filter(d => byDate[d].size < 3).length;
 
-      document.getElementById('stTotalMeals').textContent = total;
+      document.getElementById('stTotalMeals').textContent = meals.length;
       document.getElementById('stAvgDur').textContent = avgMins ? `${avgMins}p` : '0p';
       document.getElementById('stSlotB').textContent = pctSlot('breakfast');
       document.getElementById('stSlotL').textContent = pctSlot('lunch');
@@ -649,80 +861,6 @@
       } else latestBody.textContent = 'Chưa có bữa nào';
     }
 
-    function pickSlot(slot) { vibrateDevice(15); selectedSlot = slot; document.querySelectorAll('#slotPicker .slot').forEach(b => b.classList.toggle('done', b.dataset.slot === slot)); }
-    function triggerPhoto(mode) { vibrateDevice(15); const i = document.getElementById(mode === 'camera' ? 'photoCamera' : 'photoGallery'); i.value = ''; i.click(); }
-    ['photoCamera', 'photoGallery'].forEach(id => document.getElementById(id).addEventListener('change', async e => {
-      const f = e.target.files?.[0]; if (!f) return;
-      pendingPhotoDataUrl = await compressImage(f, 960, 0.8);
-      const img = document.getElementById('photoPreview'); img.src = pendingPhotoDataUrl; img.classList.remove('hidden'); vibrateDevice(25);
-    }));
-    function compressImage(file, maxSize, quality) {
-      return new Promise(res => {
-        const r = new FileReader(); r.onload = () => {
-          const img = new Image(); img.onload = () => {
-            const sc = Math.min(1, maxSize / Math.max(img.width, img.height));
-            const c = document.createElement('canvas'); c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
-            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); res(c.toDataURL('image/jpeg', quality));
-          }; img.src = r.result;
-        }; r.readAsDataURL(file);
-      });
-    }
-    function doCheckIn() {
-      const now = new Date();
-      state.activeSession = { slot: selectedSlot, date: dateKey(now), checkinMs: now.getTime(), checkinShort: shortHM(now), checkinAt: timeLabel(now) };
-      saveState(); vibrateDevice(35);
-      document.getElementById('checkinStatus').textContent = `Đã check-in ${SLOT_NAMES[selectedSlot].toLowerCase()} lúc ${state.activeSession.checkinShort}.`;
-    }
-    async function doCheckOut() {
-      const statusEl = document.getElementById('checkinStatus');
-      if (!state.activeSession) { vibrateDevice([25, 40, 25]); statusEl.textContent = 'Nhấn Check-in trước nhé!'; return; }
-      if (!pendingPhotoDataUrl) { vibrateDevice([25, 40, 25]); statusEl.textContent = 'Chụp hoặc chọn ảnh món ăn trước nhé!'; return; }
-      const now = new Date(), active = state.activeSession, durationMs = Math.max(60000, now.getTime() - active.checkinMs);
-      const record = {
-        id: crypto.randomUUID(), date: active.date, slot: active.slot,
-        checkinShort: active.checkinShort, checkoutShort: shortHM(now),
-        checkinAt: active.checkinAt, checkoutAt: timeLabel(now),
-        durationMs, durationLabel: calcDurationLabel(active.checkinMs, now.getTime()),
-        note: document.getElementById('mealNote').value.trim(), photoDataUrl: pendingPhotoDataUrl
-      };
-      state.meals.push(record); state.activeSession = null; saveState(); vibrateDevice([40, 60, 80]);
-
-      const s = computeStreak();
-      const hit = MILESTONES.find(m => s.current >= m && !(state.celebratedMilestones || []).includes(m));
-      if (hit) { state.celebratedMilestones = [...(state.celebratedMilestones || []), hit]; saveState(); triggerCelebration(hit, false); }
-
-      if (state.settings.webhookUrl) {
-        try {
-          const blob = await (await fetch(record.photoDataUrl)).blob();
-          const fd = new FormData();
-          fd.append('payload_json', JSON.stringify({
-            username: 'EAT WITH LOVE',
-            embeds: [{
-              author: { name: 'EAT WITH LOVE  •  CHECK-OUT' },
-              title: `💗 Em đã hoàn thành ${SLOT_EMOJI[record.slot].toLowerCase()}!`,
-              description: [`• Bữa ăn: ${SLOT_NAMES[record.slot]}`, `• Check-in: ${record.checkinShort}`, `• Check-out: ${record.checkoutShort}`, `• Thời gian ăn: ${record.durationLabel}`, `• Trạng thái: Hoàn thành ♡`, ``, `*${record.note || 'Anh ơi, em ăn xong rồi nhé. Đừng lo cho em nha!'}*`].join('\n'),
-              color: 15246744, image: { url: 'attachment://meal.jpg' }
-            }]
-          }));
-          fd.append('files[0]', blob, 'meal.jpg');
-          const res = await fetch(state.settings.webhookUrl, { method: 'POST', body: fd });
-          if (!res.ok) throw new Error('HTTP ' + res.status);
-          statusEl.textContent = `Đã lưu & gửi Discord (${record.durationLabel})!`;
-        } catch (e) { statusEl.textContent = 'Đã lưu máy, lỗi Discord: ' + e.message; }
-      } else statusEl.textContent = 'Đã lưu máy.';
-
-      const todaySlots = new Set(state.meals.filter(m => m.date === record.date).map(m => m.slot));
-      const celebKey = `done3_${record.date}`;
-      if (todaySlots.size >= 3 && !state.sentReminders?.[celebKey]) {
-        state.sentReminders = { ...(state.sentReminders || {}), [celebKey]: true }; saveState();
-        showBanner(`🎉 Giỏi quá! Hôm nay đã hoàn thành đủ 3/3 bữa rồi ♡`);
-        sendDiscordText('🎉 Hoàn thành đủ 3/3 bữa!', `Hôm nay ${state.settings.name || 'em yêu'} đã ăn đủ Sáng - Trưa - Tối. Streak hiện tại: **${s.current} ngày** 🔥`, 3066993).catch(() => {});
-      }
-
-      pendingPhotoDataUrl = ''; document.getElementById('photoPreview').classList.add('hidden'); document.getElementById('mealNote').value = '';
-      renderHome();
-    }
-
     function showBanner(msg) {
       document.getElementById('smartReminderText').textContent = msg;
       document.getElementById('smartReminderBanner').classList.remove('hidden');
@@ -732,8 +870,7 @@
       if (state.settings?.smartReminder === false) return;
       const today = dateKey(now);
       const hm = shortHM(now);
-      const mealsToday = state.meals.filter(m => m.date === today);
-      const eaten = new Set(mealsToday.map(m => m.slot));
+      const eaten = new Set(state.meals.filter(m => m.date === today).map(m => m.slot));
       const times = state.settings?.times || { breakfast: '07:30', lunch: '12:00', dinner: '18:30' };
       state.sentReminders = state.sentReminders || {};
 
@@ -784,8 +921,16 @@
       const meals = state.meals.filter(x => x.date === key), bySlot = Object.fromEntries(meals.map(m => [m.slot, m])), [y, m, d] = key.split('-');
       const slotCards = [{ k: 'breakfast', t: '🌅 Bữa sáng' }, { k: 'lunch', t: '☀️ Bữa trưa' }, { k: 'dinner', t: '🌙 Bữa tối' }].map(s => {
         const it = bySlot[s.k];
-        return it ? `<div class="slot-card"><b>${s.t}</b><img src="${it.photoDataUrl}" alt=""><div class="sub" style="font-size:10px">${it.checkinShort} → ${it.checkoutShort}</div><div style="font-size:10px;font-weight:700">${it.durationLabel || ''}</div></div>`
-                : `<div class="slot-card"><b>${s.t}</b><div class="slot-empty">Chưa ăn</div></div>`;
+        if (!it) return `<div class="slot-card"><b>${s.t}</b><div class="slot-empty">Chưa ăn</div></div>`;
+        return `
+          <div class="slot-card">
+            <b>${s.t}</b>
+            ${it.checkinPhotoDataUrl ? `<div class="sub" style="font-size:9px;margin-top:4px">Vào ${it.checkinShort}</div><img src="${it.checkinPhotoDataUrl}" alt="in">` : ''}
+            <div class="sub" style="font-size:9px;margin-top:4px">Ra ${it.checkoutShort}</div>
+            <img src="${it.photoDataUrl}" alt="out">
+            <div style="font-size:10px;font-weight:700;margin-top:4px">${it.durationLabel || ''}</div>
+          </div>
+        `;
       }).join('');
       document.getElementById('modalContent').innerHTML = `
         <div class="row-between"><div><h3 class="title">Ngày ${d}/${m}/${y}</h3><div class="sub">Tổng: <b>${formatTotalDuration(meals)}</b> • ${new Set(meals.map(x => x.slot)).size}/3 bữa</div></div><button onclick="document.getElementById('dayModal').classList.remove('open')" style="border:0;background:#F3ECE6;border-radius:10px;padding:6px 10px;cursor:pointer;font-weight:700">Đóng</button></div>
@@ -821,11 +966,32 @@
       document.getElementById('settingsStatus').textContent = 'Đã lưu cài đặt!';
       renderHome();
     }
+    async function testDiscordWebhook() {
+      const webhook = document.getElementById('webhookUrl').value.trim() || state.settings.webhookUrl;
+      const statusEl = document.getElementById('settingsStatus');
+      if (!webhook) { vibrateDevice([25, 40, 25]); statusEl.textContent = 'Bạn chưa dán Discord Webhook URL!'; return; }
+      state.settings.webhookUrl = webhook; saveState();
+      statusEl.textContent = 'Đang gửi test lên Discord...';
+      try {
+        const res = await fetch(webhook, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: 'EAT WITH LOVE', embeds: [{ title: '✅ Test kết nối Discord thành công', description: `App **Eat With Love** đã nối kênh cho **${state.settings.name || 'em yêu'}** ♡`, color: 3066993 }] })
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        vibrateDevice([40, 60, 80]); statusEl.textContent = 'Gửi test Discord thành công!';
+      } catch (e) { vibrateDevice([25, 40, 25]); statusEl.textContent = 'Gửi test lỗi: ' + e.message; }
+    }
+    function testReminderBanner() {
+      vibrateDevice([30, 50, 30]);
+      showBanner('Nhớ ăn đúng giờ nhé, chưa thấy check-in bữa tiếp theo nè!');
+      document.getElementById('settingsStatus').textContent = 'Đã bật banner nhắc nhở thử nghiệm.';
+    }
     function resetAllMeals() {
       state.meals = []; state.activeSession = null; state.celebratedMilestones = []; state.sentReminders = {};
       saveState(); vibrateDevice([40, 40, 40]);
       document.getElementById('settingsStatus').textContent = 'Đã xoá toàn bộ lịch sử bữa ăn.';
-      renderHome(); renderCalendar(); renderStats();
+      renderHome(); renderCalendar(); renderStats(); updateCheckinControls();
     }
 
     setInterval(() => {
@@ -845,6 +1011,7 @@
     }, 1000);
 
     renderHome();
+    updateCheckinControls();
   </script>
 </body>
 </html>
